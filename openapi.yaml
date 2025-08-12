@@ -1,0 +1,302 @@
+openapi: 3.0.3
+info:
+  title: Simple Shopping Store API
+  version: 1.0.0
+  description: API endpoints for a simple shopping store app targeting affordable gadgets and electronics for low-salary earners.
+
+servers:
+  - url: https://api.yourstore.com
+    description: Production server
+
+paths:
+  /user/signup:
+    post:
+      summary: Create a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: user@example.com
+                password:
+                  type: string
+                  example: mypassword
+                confirm_password:
+                  type: string
+                  example: mypassword
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Account created successfully
+                  user_id:
+                    type: string
+                    example: 1a2b3c4d
+
+  /user/login:
+    post:
+      summary: Authenticate user and return a token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: user@example.com
+                password:
+                  type: string
+                  example: mypassword
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Login successful
+                  token:
+                    type: string
+                    example: jwt_token_here
+
+  /products:
+    get:
+      summary: Retrieve list of available products
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    name:
+                      type: string
+                      example: Wireless Earbuds
+                    price:
+                      type: number
+                      example: 25.99
+                    image:
+                      type: string
+                      example: https://example.com/earbuds.png
+
+  /cart/add:
+    post:
+      summary: Add a product to user's cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                  example: 1
+                quantity:
+                  type: integer
+                  example: 2
+      responses:
+        '200':
+          description: Item added to cart
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Item added to cart successfully
+
+  /cart:
+    get:
+      summary: View user's current cart
+      responses:
+        '200':
+          description: Cart retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    item_id:
+                      type: integer
+                      example: 10
+                    product_id:
+                      type: integer
+                      example: 1
+                    name:
+                      type: string
+                      example: Wireless Earbuds
+                    price:
+                      type: number
+                      example: 25.99
+                    quantity:
+                      type: integer
+                      example: 2
+
+  /cart/{item_id}:
+    patch:
+      summary: Increase or decrease quantity of an item in the cart
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+                  example: 3
+      responses:
+        '200':
+          description: Cart item updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Quantity updated successfully
+    delete:
+      summary: Remove item from cart
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Cart item deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Item removed from cart successfully
+
+  /cart/summary:
+    get:
+      summary: Get order summary including subtotal, shipping, and total
+      responses:
+        '200':
+          description: Order summary retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subtotal:
+                    type: number
+                    example: 70.00
+                  shipping:
+                    type: number
+                    example: 5.00
+                  total:
+                    type: number
+                    example: 75.00
+
+  /checkout:
+    post:
+      summary: Checkout and create order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment_method:
+                  type: string
+                  example: cash
+      responses:
+        '201':
+          description: Order placed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                    example: 101
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: Your order has been placed successfully
+
+  /order/confirmed/{order_id}:
+    get:
+      summary: Get confirmation details for a specific order
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Order confirmation retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  order_id:
+                    type: integer
+                    example: 101
+                  status:
+                    type: string
+                    example: confirmed
+                  message:
+                    type: string
+                    example: Your order is confirmed
+
+  /products/continue-shopping:
+    post:
+      summary: Redirect user to product list (mock action)
+      responses:
+        '200':
+          description: Continued shopping
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Continue shopping on /products
